@@ -28,6 +28,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -88,6 +89,8 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
             return insets;
         });
         setContentView(web);
+        // Android 16 no longer calls onBackPressed(); it asks here instead.
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::goBack);
         web.loadUrl("file:///android_asset/www/index.html");
 
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -135,13 +138,16 @@ public class MainActivity extends Activity implements InputManager.InputDeviceLi
         super.onPause();
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public void onBackPressed() {
+    /** Leaves a menu, then the drive screen; on the start screen it closes the app. */
+    private void goBack() {
         web.evaluateJavascript("window.appBack ? appBack() : false", handled -> {
             if (!"true".equals(handled)) finish();
         });
     }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() { goBack(); }                      // Android 12 and older
 
     /* ---- game controllers ---- */
     private static boolean fromPad(int source) {

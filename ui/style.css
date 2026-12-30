@@ -164,7 +164,7 @@ body.term .side{grid-row:1/5}
   .sidelist button{flex:1;min-height:0;text-align:left;padding:0 1rem;font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;line-height:1}
   .sidelist button span{color:var(--dim);display:inline-block;width:1.6rem}
   .scope{display:block;grid-column:1/3;grid-row:5;height:100%;border-top:1px solid var(--line)}
-  .hints{display:flex;position:relative;overflow:hidden;min-width:0;grid-column:1/3;grid-row:6;align-items:center;gap:1.1rem;padding:0 1rem;border-top:1px solid var(--line);font-size:.58rem;white-space:nowrap;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+  .hints{display:flex;position:relative;overflow:hidden;min-width:0;grid-column:1/3;grid-row:6;align-items:center;gap:.7rem;padding:0 1rem;border-top:1px solid var(--line);font-size:.58rem;white-space:nowrap;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
   .hints kbd{font:inherit;color:#000;background:var(--ink);padding:.1rem .4rem;margin-right:.4rem}
   .hints button{margin-left:auto;font:inherit;color:var(--ink);letter-spacing:.14em}
   body.term .sidelist{display:none}

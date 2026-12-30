@@ -110,6 +110,24 @@ try {
     await run(`document.querySelector('.top [data-step="1"]').click()`); await sleep(3500);
     check(await T(23) === 1 && (await T(12) & 1) === 1, 'the next engine loads and runs');
 
+    /* the clutch pedal can be hidden */
+    await run(`setSetting('showClutch', false)`); await sleep(500);
+    check(await run(`document.querySelector('.pedal[data-p=clutch]').offsetParent === null`), 'the clutch pedal can be hidden');
+    await run(`setSetting('showClutch', true)`); await sleep(300);
+
+    /* launch control: one button, three presses, from a standstill */
+    for (let i = 0; i < 3; i++) await run(`shift(-1)`);
+    await hold(brake, 5000);
+    const button = await at('.acts [data-do=launch]');
+    const label = () => run(`document.querySelector('.acts [data-do=launch]').textContent.trim()`);
+    tap(button); await sleep(1500);
+    check(await label() === 'GO', `LAUNCH holds the car and offers GO (shows ${await label()})`);
+    tap(button); await sleep(1500);
+    check(await label() === 'STOP' && await T(1) > 0.5, `GO releases with full gas and offers STOP (shows ${await label()})`);
+    tap(button); await sleep(1000);
+    check(await label() === 'LAUNCH' && await T(1) < 0.15, `STOP lets go of the gas (shows ${await label()}, gas ${(await T(1)).toFixed(2)})`);
+    await run(`document.body.classList.remove('pad')`);
+
     /* every engine reachable in the list, with a finger and with the bar */
     await run(`show('engines')`); await sleep(500);
     const reachable = `(() => { const b = [...document.querySelectorAll('#elist button')].pop().getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight + 1 && b.right <= innerWidth + 1; })()`;
