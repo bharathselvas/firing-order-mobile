@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="Drive 34 engines, simulated live. An unofficial web and Android version of Meenic's Firing Order.">
+<title>Firing Order</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+
+<section class="screen" id="intro">
+  <header><span class="lab">Unofficial build of Meenic's Firing Order · MIT</span><button data-go="setup">SETUP</button></header>
+  <div class="hero"><h1>Firing<br>Order<span>.</span></h1><div class="facts"></div></div>
+  <div><div class="lab" id="fault" role="status"></div><canvas id="introStrip" aria-label="Firing pattern of the chosen engine"></canvas></div>
+  <footer>
+    <div class="pick"><button data-step="-1" aria-label="Previous engine">‹</button><button class="ename" data-go="engines"></button><button data-step="1" aria-label="Next engine">›</button></div>
+    <button id="start"><i></i><b>START</b><small id="startHint">PRESS AND HOLD</small></button>
+  </footer>
+</section>
+
+<section class="screen" id="drive">
+  <div class="leds m" style="display:grid"></div>
+  <div class="side l">
+    <button class="shiftbtn" data-shift="1">+<small>UP</small></button>
+    <div class="pedal" data-p="brake"><i></i><b>BRAKE</b></div>
+    <div class="pedal" data-p="clutch"><i></i><b>CLUTCH</b></div>
+  </div>
+  <div class="side r">
+    <button class="shiftbtn" data-shift="-1">−<small>DOWN</small></button>
+    <div class="pedal" data-p="gas"><i></i><b>GAS</b></div>
+  </div>
+
+  <nav class="sidelist m"></nav>
+  <div class="top hair m">
+    <button class="arrow" data-step="-1" aria-label="Previous engine">‹</button>
+    <button class="ename" data-go="engines"></button>
+    <button class="arrow" data-step="1" aria-label="Next engine">›</button>
+    <button id="rec" data-do="rec">REC</button>
+    <button data-do="look">RETRO</button>
+    <button data-go="setup">SETUP</button>
+  </div>
+  <div class="main m">
+    <canvas id="tach" aria-label="Rev counter"></canvas>
+    <div class="data">
+      <div>
+        <div class="big num" data-v="speed">0</div><div class="lab" data-v="unit">km/h</div>
+        <div class="pair"><div><div class="mid-n num" data-v="kw">0</div><div class="lab">kW</div></div><div><div class="mid-n num" data-v="nm">0</div><div class="lab">Nm</div></div><div><div class="mid-n num" data-v="bar">0</div><div class="lab">bar</div></div></div>
+      </div>
+      <div id="gear" class="num" data-v="gear">N</div>
+      <div class="right">
+        <div class="big num" data-v="rpm">0</div><div class="lab">rpm</div>
+        <div class="pair"><div><div class="mid-n num" data-v="run">–.––</div><div class="lab lab0">0–100</div></div><div><div class="mid-n num" data-v="best">–.––</div><div class="lab">best</div></div></div>
+        <div id="gbar" role="img" aria-label="g-meter"><i></i></div>
+      </div>
+    </div>
+    <div class="foot"><canvas id="strip"></canvas><span id="msg"></span></div>
+  </div>
+  <div class="acts hair m"><button data-do="ign">IGNITION</button><button data-do="auto">AUTO-DRIVE</button><button data-do="launch" data-v="launch">LAUNCH</button><button data-do="cold">COLD START</button></div>
+
+  <div class="term-main t">
+    <div class="ln"><b>FIRING ORDER</b><em>simulated live, no samples</em><span class="sp"></span><button class="inv" data-do="look">DASH</button><button class="inv" data-go="setup">SETUP</button></div>
+    <nav class="tlist"></nav>
+    <div class="sel"><button data-step="-1" aria-label="Previous engine">‹</button><button class="ename" data-go="engines"></button><button data-step="1" aria-label="Next engine">›</button></div>
+    <div class="ln"><em data-v="blurb"></em></div>
+    <div class="ln"><b class="num" data-v="rpm4">0</b>rpm <span class="blocks"><i data-w="rev"></i></span></div>
+    <div class="ln">gas <span class="blocks"><i data-w="gas"></i></span> brake <span class="blocks r" style="flex:.55"><i data-w="brake"></i></span> clutch <span class="blocks" style="flex:.35"><i data-w="clutch"></i></span></div>
+    <div class="ln">gear <b data-v="gear">N</b>&nbsp; <b data-v="speed">0</b> <span data-v="unit">km/h</span>&nbsp; <b data-v="kw">0</b> kW&nbsp; <b data-v="nm">0</b> Nm&nbsp; manifold <b data-v="bar">0</b> bar</div>
+    <div class="ln"><em class="lab0">0-100</em> <b data-v="run">–.––</b> s <em>best</em> <b data-v="best">–.––</b> <em>g</em> <b data-v="g">+0.00</b></div>
+    <div class="ln"><span style="color:var(--grn)" data-v="status">engine running</span><span style="color:var(--yel)" data-v="msg"></span></div>
+    <canvas id="tstrip"></canvas>
+    <div class="ln tkeys"><button data-do="ign"><kbd>E</kbd>ignition</button><button data-do="auto"><kbd>A</kbd>auto</button><button data-do="launch"><kbd>B</kbd><span data-v="launchWord">launch</span></button><button data-do="cold"><kbd>K</kbd>cold</button><button data-do="rec"><kbd>R</kbd>rec</button></div>
+  </div>
+
+  <canvas class="scope" id="scope" aria-label="Exhaust pulse trace"></canvas>
+  <div class="hints"><span><kbd>W</kbd>gas</span><span><kbd>S</kbd>brake</span><span><kbd>V</kbd>clutch</span><span><kbd>X</kbd><kbd>Z</kbd>shift</span><span><kbd>←</kbd><kbd>→</kbd>engine</span><span><kbd>M</kbd>look</span><span><kbd>F</kbd>full screen</span><a class="dl" href="https://github.com/bharathselvas/firing-order-mobile/releases/latest/download/firing-order.apk">GET THE ANDROID APP ↓</a></div>
+</section>
+
+<section class="screen" id="setup">
+  <div class="head"><button data-go="back">‹ BACK</button><h2>Setup</h2></div>
+  <div class="split"><div id="cats"></div><div class="scroller"><div id="opts"></div><div class="sbar" aria-hidden="true"><i></i></div></div></div>
+</section>
+
+<section class="screen" id="engines">
+  <div class="head"><button data-go="back">‹ BACK</button><h2>Engines</h2><span class="lab" id="count"></span></div>
+  <div class="scroller"><div id="elist"></div><div class="sbar" aria-hidden="true"><i></i></div></div>
+</section>
+
+<div id="card" role="dialog" aria-label="Engine details">
+  <h2><small></small><span></span></h2>
+  <div class="spec"></div>
+  <canvas id="cardStrip"></canvas>
+  <div class="lab" id="cardSeq"></div>
+</div>
+<button id="rotate">ROTATE<br>YOUR PHONE<small class="lab" style="display:block;margin-top:1rem">or tap here to go full screen</small></button>
+
+<script src="data.js"></script>
+<script src="draw.js"></script>
+<script src="backend.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
